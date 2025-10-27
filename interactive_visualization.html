@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据可视化交互网页</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .chart-section {
+            margin-bottom: 40px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .chart-title {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            color: #555;
+        }
+        .controls {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+        .control-group {
+            margin-bottom: 10px;
+        }
+        label {
+            display: inline-block;
+            width: 120px;
+            font-weight: bold;
+        }
+        input, select {
+            padding: 5px;
+            margin: 5px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+        }
+        button {
+            padding: 8px 15px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin: 20px 0;
+        }
+        .global-controls {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+        .global-controls button {
+            margin: 0 10px;
+            padding: 10px 20px;
+            font-size: 16px;
+        }
+        .section-toggle {
+            float: right;
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .section-toggle:hover {
+            background-color: #5a6268;
+        }
+        .collapsed {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>数据可视化交互网页</h1>
+        
+        <!-- 全局控制按钮 -->
+        <div class="global-controls">
+            <button onclick="exportData()" style="background-color: #2196F3;">导出数据</button>
+            <button onclick="importData()" style="background-color: #FF9800;">导入数据</button>
+            <button onclick="resetAll()" style="background-color: #f44336;">重置所有</button>
+        </div>
+        
+        <!-- 正弦余弦函数图 -->
+        <div class="chart-section">
+            <div class="chart-title">
+                正弦和余弦函数图
+                <button class="section-toggle" onclick="toggleSection('trigSection')">折叠</button>
+            </div>
+            <div id="trigSection">
+            <div class="controls">
+                <div class="control-group">
+                    <label>X轴范围:</label>
+                    <input type="number" id="xMin" value="-3.14" step="0.01"> 到 
+                    <input type="number" id="xMax" value="3.14" step="0.01">
+                </div>
+                <div class="control-group">
+                    <label>数据点数量:</label>
+                    <input type="number" id="pointCount" value="256" min="10" max="1000">
+                </div>
+                <div class="control-group">
+                    <label>正弦函数:</label>
+                    <input type="text" id="sinFunc" value="Math.sin(x)" style="width: 200px;">
+                </div>
+                <div class="control-group">
+                    <label>余弦函数:</label>
+                    <input type="text" id="cosFunc" value="Math.cos(x)" style="width: 200px;">
+                </div>
+                <button onclick="updateTrigChart()">更新图表</button>
+            </div>
+            <div class="chart-container">
+                <canvas id="trigChart"></canvas>
+            </div>
+        </div>
+
+        <!-- 支付宝月账单饼图 -->
+        <div class="chart-section">
+            <div class="chart-title">
+                支付宝月账单饼图
+                <button class="section-toggle" onclick="toggleSection('pieSection')">折叠</button>
+            </div>
+            <div id="pieSection">
+            <div class="controls">
+                <div class="control-group">
+                    <label>购物:</label>
+                    <input type="number" id="shopping" value="800" min="0">
+                </div>
+                <div class="control-group">
+                    <label>人情往来:</label>
+                    <input type="number" id="social" value="100" min="0">
+                </div>
+                <div class="control-group">
+                    <label>餐饮美食:</label>
+                    <input type="number" id="food" value="1000" min="0">
+                </div>
+                <div class="control-group">
+                    <label>通信物流:</label>
+                    <input type="number" id="communication" value="200" min="0">
+                </div>
+                <div class="control-group">
+                    <label>生活日用:</label>
+                    <input type="number" id="daily" value="300" min="0">
+                </div>
+                <div class="control-group">
+                    <label>交通出行:</label>
+                    <input type="number" id="transport" value="200" min="0">
+                </div>
+                <div class="control-group">
+                    <label>休闲娱乐:</label>
+                    <input type="number" id="entertainment" value="200" min="0">
+                </div>
+                <div class="control-group">
+                    <label>其他:</label>
+                    <input type="number" id="other" value="200" min="0">
+                </div>
+                <button onclick="updatePieChart()">更新饼图</button>
+            </div>
+            <div class="chart-container">
+                <canvas id="pieChart"></canvas>
+            </div>
+        </div>
+
+        <!-- 汽车速度与制动距离散点图 -->
+        <div class="chart-section">
+            <div class="chart-title">
+                汽车速度与制动距离关系
+                <button class="section-toggle" onclick="toggleSection('scatterSection')">折叠</button>
+            </div>
+            <div id="scatterSection">
+            <div class="controls">
+                <div class="control-group">
+                    <label>速度范围:</label>
+                    <input type="number" id="speedMin" value="10" min="0"> 到 
+                    <input type="number" id="speedMax" value="200" min="10">
+                </div>
+                <div class="control-group">
+                    <label>间隔:</label>
+                    <input type="number" id="speedStep" value="10" min="5">
+                </div>
+                <div class="control-group">
+                    <label>制动距离公式:</label>
+                    <input type="text" id="distanceFormula" value="0.01*x*x" style="width: 200px;">
+                </div>
+                <button onclick="updateScatterChart()">更新散点图</button>
+            </div>
+            <div class="chart-container">
+                <canvas id="scatterChart"></canvas>
+            </div>
+        </div>
+
+        <!-- 英语成绩柱状图 -->
+        <div class="chart-section">
+            <div class="chart-title">
+                高二年级英语成绩
+                <button class="section-toggle" onclick="toggleSection('barSection')">折叠</button>
+            </div>
+            <div id="barSection">
+            <div class="controls">
+                <div class="control-group">
+                    <label>班级数量:</label>
+                    <input type="number" id="classCount" value="6" min="2" max="10">
+                </div>
+                <div class="control-group">
+                    <label>男生平均成绩范围:</label>
+                    <input type="number" id="menMin" value="85" min="0" max="100"> 到 
+                    <input type="number" id="menMax" value="92" min="0" max="100">
+                </div>
+                <div class="control-group">
+                    <label>女生平均成绩范围:</label>
+                    <input type="number" id="womenMin" value="85" min="0" max="100"> 到 
+                    <input type="number" id="womenMax" value="93" min="0" max="100">
+                </div>
+                <div class="control-group">
+                    <label>全体平均成绩:</label>
+                    <input type="number" id="avgScore" value="88.5" min="0" max="100">
+                </div>
+                <button onclick="updateBarChart()">更新柱状图</button>
+            </div>
+            <div class="chart-container">
+                <canvas id="barChart"></canvas>
+            </div>
+        </div>
+
+        <!-- 帮助说明 -->
+        <div class="chart-section">
+            <div class="chart-title">
+                使用说明
+                <button class="section-toggle" onclick="toggleSection('helpSection')">折叠</button>
+            </div>
+            <div id="helpSection">
+                <div class="controls">
+                    <h3>功能说明：</h3>
+                    <ul>
+                        <li><strong>实时更新：</strong>修改输入框数值后图表会自动更新</li>
+                        <li><strong>函数表达式：</strong>支持JavaScript数学函数，如 Math.sin(x), Math.cos(x), x*x 等</li>
+                        <li><strong>数据管理：</strong>可以导出当前数据为JSON文件，或导入之前保存的数据</li>
+                        <li><strong>折叠功能：</strong>点击每个图表标题右侧的"折叠/展开"按钮可以隐藏/显示对应部分</li>
+                        <li><strong>重置功能：</strong>点击"重置所有"按钮可以恢复默认数据</li>
+                    </ul>
+                    
+                    <h3>图表类型：</h3>
+                    <ul>
+                        <li><strong>三角函数图：</strong>显示正弦和余弦函数的波形图</li>
+                        <li><strong>饼图：</strong>展示支付宝月账单各项支出的比例</li>
+                        <li><strong>散点图：</strong>展示汽车速度与制动距离的关系</li>
+                        <li><strong>柱状图：</strong>比较不同班级男女生英语成绩</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 初始化图表
+        let trigChart, pieChart, scatterChart, barChart;
+
+        // 正弦余弦函数图
+        function initTrigChart() {
+            const ctx = document.getElementById('trigChart').getContext('2d');
+            trigChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: '正弦函数',
+                            data: [],
+                            borderColor: 'rgb(75, 192, 192)',
+                            backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                            tension: 0.1
+                        },
+                        {
+                            label: '余弦函数',
+                            data: [],
+                            borderColor: 'rgb(255, 99, 132)',
+                            backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                            tension: 0.1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'x轴'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'y轴'
+                            }
+                        }
+                    }
+                }
+            });
+            updateTrigChart();
+        }
+
+        function updateTrigChart() {
+            const xMin = parseFloat(document.getElementById('xMin').value);
+            const xMax = parseFloat(document.getElementById('xMax').value);
+            const pointCount = parseInt(document.getElementById('pointCount').value);
+            const sinFunc = document.getElementById('sinFunc').value;
+            const cosFunc = document.getElementById('cosFunc').value;
+
+            const labels = [];
+            const sinData = [];
+            const cosData = [];
+
+            for (let i = 0; i < pointCount; i++) {
+                const x = xMin + (xMax - xMin) * i / (pointCount - 1);
+                labels.push(x.toFixed(2));
+                
+                // 使用eval计算函数值（注意：在实际应用中应该使用更安全的方法）
+                try {
+                    sinData.push(eval(sinFunc.replace(/x/g, x)));
+                    cosData.push(eval(cosFunc.replace(/x/g, x)));
+                } catch (e) {
+                    alert('函数表达式有误，请检查');
+                    return;
+                }
+            }
+
+            trigChart.data.labels = labels;
+            trigChart.data.datasets[0].data = sinData;
+            trigChart.data.datasets[1].data = cosData;
+            trigChart.update();
+        }
+
+        // 饼图
+        function initPieChart() {
+            const ctx = document.getElementById('pieChart').getContext('2d');
+            pieChart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['购物', '人情往来', '餐饮美食', '通信物流', '生活日用', '交通出行', '休闲娱乐', '其他'],
+                    datasets: [{
+                        data: [800, 100, 1000, 200, 300, 200, 200, 200],
+                        backgroundColor: [
+                            'rgb(255, 99, 132)',
+                            'rgb(54, 162, 235)',
+                            'rgb(255, 205, 86)',
+                            'rgb(75, 192, 192)',
+                            'rgb(153, 102, 255)',
+                            'rgb(255, 159, 64)',
+                            'rgb(201, 203, 207)',
+                            'rgb(100, 100, 100)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: '支付宝月账单报告'
+                        },
+                        legend: {
+                            position: 'right'
+                        }
+                    }
+                }
+            });
+        }
+
+        function updatePieChart() {
+            const values = [
+                parseFloat(document.getElementById('shopping').value),
+                parseFloat(document.getElementById('social').value),
+                parseFloat(document.getElementById('food').value),
+                parseFloat(document.getElementById('communication').value),
+                parseFloat(document.getElementById('daily').value),
+                parseFloat(document.getElementById('transport').value),
+                parseFloat(document.getElementById('entertainment').value),
+                parseFloat(document.getElementById('other').value)
+            ];
+
+            pieChart.data.datasets[0].data = values;
+            pieChart.update();
+        }
+
+        // 散点图
+        function initScatterChart() {
+            const ctx = document.getElementById('scatterChart').getContext('2d');
+            scatterChart = new Chart(ctx, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: '制动距离',
+                        data: [],
+                        backgroundColor: 'rgb(54, 162, 235)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: '速度(km/h)'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: '制动距离(m)'
+                            }
+                        }
+                    }
+                }
+            });
+            updateScatterChart();
+        }
+
+        function updateScatterChart() {
+            const speedMin = parseFloat(document.getElementById('speedMin').value);
+            const speedMax = parseFloat(document.getElementById('speedMax').value);
+            const speedStep = parseFloat(document.getElementById('speedStep').value);
+            const formula = document.getElementById('distanceFormula').value;
+
+            const data = [];
+            for (let speed = speedMin; speed <= speedMax; speed += speedStep) {
+                try {
+                    const distance = eval(formula.replace(/x/g, speed));
+                    data.push({x: speed, y: distance});
+                } catch (e) {
+                    alert('距离公式有误，请检查');
+                    return;
+                }
+            }
+
+            scatterChart.data.datasets[0].data = data;
+            scatterChart.update();
+        }
+
+        // 柱状图
+        function initBarChart() {
+            const ctx = document.getElementById('barChart').getContext('2d');
+            barChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: '男生平均成绩',
+                            data: [],
+                            backgroundColor: 'rgba(54, 162, 235, 0.8)'
+                        },
+                        {
+                            label: '女生平均成绩',
+                            data: [],
+                            backgroundColor: 'rgba(255, 99, 132, 0.8)'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: '分数'
+                            }
+                        }
+                    }
+                }
+            });
+            updateBarChart();
+        }
+
+        function updateBarChart() {
+            const classCount = parseInt(document.getElementById('classCount').value);
+            const menMin = parseFloat(document.getElementById('menMin').value);
+            const menMax = parseFloat(document.getElementById('menMax').value);
+            const womenMin = parseFloat(document.getElementById('womenMin').value);
+            const womenMax = parseFloat(document.getElementById('womenMax').value);
+
+            const labels = [];
+            const menData = [];
+            const womenData = [];
+
+            for (let i = 1; i <= classCount; i++) {
+                labels.push(`高二${i}班`);
+                menData.push((Math.random() * (menMax - menMin) + menMin).toFixed(1));
+                womenData.push((Math.random() * (womenMax - womenMin) + womenMin).toFixed(1));
+            }
+
+            barChart.data.labels = labels;
+            barChart.data.datasets[0].data = menData;
+            barChart.data.datasets[1].data = womenData;
+            barChart.update();
+        }
+
+        // 添加数据导出功能
+        function exportData() {
+            const data = {
+                trigChart: {
+                    xMin: document.getElementById('xMin').value,
+                    xMax: document.getElementById('xMax').value,
+                    pointCount: document.getElementById('pointCount').value,
+                    sinFunc: document.getElementById('sinFunc').value,
+                    cosFunc: document.getElementById('cosFunc').value
+                },
+                pieChart: {
+                    shopping: document.getElementById('shopping').value,
+                    social: document.getElementById('social').value,
+                    food: document.getElementById('food').value,
+                    communication: document.getElementById('communication').value,
+                    daily: document.getElementById('daily').value,
+                    transport: document.getElementById('transport').value,
+                    entertainment: document.getElementById('entertainment').value,
+                    other: document.getElementById('other').value
+                },
+                scatterChart: {
+                    speedMin: document.getElementById('speedMin').value,
+                    speedMax: document.getElementById('speedMax').value,
+                    speedStep: document.getElementById('speedStep').value,
+                    distanceFormula: document.getElementById('distanceFormula').value
+                },
+                barChart: {
+                    classCount: document.getElementById('classCount').value,
+                    menMin: document.getElementById('menMin').value,
+                    menMax: document.getElementById('menMax').value,
+                    womenMin: document.getElementById('womenMin').value,
+                    womenMax: document.getElementById('womenMax').value
+                }
+            };
+            
+            const dataStr = JSON.stringify(data, null, 2);
+            const blob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'visualization_data.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // 添加数据导入功能
+        function importData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        
+                        // 更新三角函数图数据
+                        if (data.trigChart) {
+                            document.getElementById('xMin').value = data.trigChart.xMin;
+                            document.getElementById('xMax').value = data.trigChart.xMax;
+                            document.getElementById('pointCount').value = data.trigChart.pointCount;
+                            document.getElementById('sinFunc').value = data.trigChart.sinFunc;
+                            document.getElementById('cosFunc').value = data.trigChart.cosFunc;
+                            updateTrigChart();
+                        }
+                        
+                        // 更新饼图数据
+                        if (data.pieChart) {
+                            document.getElementById('shopping').value = data.pieChart.shopping;
+                            document.getElementById('social').value = data.pieChart.social;
+                            document.getElementById('food').value = data.pieChart.food;
+                            document.getElementById('communication').value = data.pieChart.communication;
+                            document.getElementById('daily').value = data.pieChart.daily;
+                            document.getElementById('transport').value = data.pieChart.transport;
+                            document.getElementById('entertainment').value = data.pieChart.entertainment;
+                            document.getElementById('other').value = data.pieChart.other;
+                            updatePieChart();
+                        }
+                        
+                        // 更新散点图数据
+                        if (data.scatterChart) {
+                            document.getElementById('speedMin').value = data.scatterChart.speedMin;
+                            document.getElementById('speedMax').value = data.scatterChart.speedMax;
+                            document.getElementById('speedStep').value = data.scatterChart.speedStep;
+                            document.getElementById('distanceFormula').value = data.scatterChart.distanceFormula;
+                            updateScatterChart();
+                        }
+                        
+                        // 更新柱状图数据
+                        if (data.barChart) {
+                            document.getElementById('classCount').value = data.barChart.classCount;
+                            document.getElementById('menMin').value = data.barChart.menMin;
+                            document.getElementById('menMax').value = data.barChart.menMax;
+                            document.getElementById('womenMin').value = data.barChart.womenMin;
+                            document.getElementById('womenMax').value = data.barChart.womenMax;
+                            updateBarChart();
+                        }
+                        
+                        alert('数据导入成功！');
+                    } catch (error) {
+                        alert('数据导入失败，请检查文件格式');
+                    }
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+
+        // 添加重置功能
+        function resetAll() {
+            if (confirm('确定要重置所有数据吗？')) {
+                // 重置三角函数图
+                document.getElementById('xMin').value = -3.14;
+                document.getElementById('xMax').value = 3.14;
+                document.getElementById('pointCount').value = 256;
+                document.getElementById('sinFunc').value = 'Math.sin(x)';
+                document.getElementById('cosFunc').value = 'Math.cos(x)';
+                
+                // 重置饼图
+                document.getElementById('shopping').value = 800;
+                document.getElementById('social').value = 100;
+                document.getElementById('food').value = 1000;
+                document.getElementById('communication').value = 200;
+                document.getElementById('daily').value = 300;
+                document.getElementById('transport').value = 200;
+                document.getElementById('entertainment').value = 200;
+                document.getElementById('other').value = 200;
+                
+                // 重置散点图
+                document.getElementById('speedMin').value = 10;
+                document.getElementById('speedMax').value = 200;
+                document.getElementById('speedStep').value = 10;
+                document.getElementById('distanceFormula').value = '0.01*x*x';
+                
+                // 重置柱状图
+                document.getElementById('classCount').value = 6;
+                document.getElementById('menMin').value = 85;
+                document.getElementById('menMax').value = 92;
+                document.getElementById('womenMin').value = 85;
+                document.getElementById('womenMax').value = 93;
+                
+                // 更新所有图表
+                updateTrigChart();
+                updatePieChart();
+                updateScatterChart();
+                updateBarChart();
+                
+                alert('所有数据已重置！');
+            }
+        }
+
+        // 折叠/展开功能
+        function toggleSection(sectionId) {
+            const section = document.getElementById(sectionId);
+            const button = section.parentElement.querySelector('.section-toggle');
+            
+            if (section.classList.contains('collapsed')) {
+                section.classList.remove('collapsed');
+                button.textContent = '折叠';
+            } else {
+                section.classList.add('collapsed');
+                button.textContent = '展开';
+            }
+        }
+
+        // 实时更新功能
+        function enableRealTimeUpdates() {
+            // 为所有输入框添加实时更新监听
+            const inputs = document.querySelectorAll('input[type="number"], input[type="text"]');
+            inputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    // 根据输入框的父元素确定要更新哪个图表
+                    const section = this.closest('.chart-section');
+                    if (section) {
+                        const chartType = section.querySelector('.chart-title').textContent.trim();
+                        if (chartType.includes('正弦')) {
+                            updateTrigChart();
+                        } else if (chartType.includes('账单')) {
+                            updatePieChart();
+                        } else if (chartType.includes('速度')) {
+                            updateScatterChart();
+                        } else if (chartType.includes('英语')) {
+                            updateBarChart();
+                        }
+                    }
+                });
+            });
+        }
+
+        // 页面加载时初始化所有图表和功能
+        window.onload = function() {
+            initTrigChart();
+            initPieChart();
+            initScatterChart();
+            initBarChart();
+            enableRealTimeUpdates();
+        };
+    </script>
+</body>
+</html>
